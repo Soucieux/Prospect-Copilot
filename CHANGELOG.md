@@ -227,7 +227,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Delivered
 
-- **Status:** delivered uncommitted with local checks, then committed as `afbe9c9`. Not deployed.
+- **Status:** delivered uncommitted with local checks, then committed as `c17b12e`. Not deployed.
 
 <a id="undici-advisory-cleared"></a>
 
@@ -261,7 +261,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Delivered
 
-- **Status:** delivered uncommitted with local checks, then committed as `6fef479`. Not deployed.
+- **Status:** delivered uncommitted with local checks, then committed as `7bdede5`. Not deployed.
 
 <a id="shared-page-parse-and-error-pages"></a>
 
@@ -321,7 +321,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Delivered
 
-- **Status:** delivered uncommitted with local checks, then committed as `59fdcaa`. Not deployed.
+- **Status:** delivered uncommitted with local checks, then committed as `ebddd23`. Not deployed.
 
 <a id="aligned-project-icon"></a>
 
@@ -418,7 +418,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Delivered
 
-- **Status:** delivered uncommitted with local checks, then committed as `a215276`. Not deployed.
+- **Status:** delivered uncommitted with local checks, then committed as `5516392`. Not deployed.
 
 <a id="prospect-copilot-project-icon"></a>
 
@@ -494,7 +494,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Delivered
 
-- **Status:** Documentation changes only; initially delivered uncommitted and recorded in `030b8b0`. Existing application versions, artifacts, and deployment state are unchanged.
+- **Status:** Documentation changes only; initially delivered uncommitted and recorded in `8308477`. Existing application versions, artifacts, and deployment state are unchanged.
 
 <a id="readability-maintenance"></a>
 
@@ -526,7 +526,7 @@ Local documentation changes; initially delivered uncommitted and recorded in thi
 
 ### Delivered
 
-Local documentation update; initially delivered uncommitted and recorded in `030b8b0`
+Local documentation update; initially delivered uncommitted and recorded in `8308477`
 
 <a id="contact-deduplication-key"></a>
 
@@ -555,7 +555,7 @@ Local documentation update; initially delivered uncommitted and recorded in `030
   specs run across Chromium, Firefox, and WebKit against the production build; typecheck and build
   pass.
 
-`46e5ae1`, `51daeba`, `9aa82c2`, `2aa70bd`, `1d9ac61`, `a5d3b87`
+`32dd983`, `d5124f0`, `703c54d`, `5c05e2d`, `951ee0c`, `6fbd4bb`
 
 <a id="strict-index-checking"></a>
 
@@ -577,7 +577,7 @@ Local documentation update; initially delivered uncommitted and recorded in `030
 
 ### Delivered
 
-`0a89f43`, `670b65a`, `b5767f9`, `d42b85f`
+`f4ad594`, `04e4898`, `d3dc5a5`, `9eeef34`
 
 <a id="end-to-end-suite-and-coverage-gate"></a>
 
@@ -634,7 +634,7 @@ Branch coverage rose from 90% to 91% overall with every targeted file above 87%,
 
 ### Delivered
 
-`94ed4b8`, `c3d31af`, `8ba748f`
+`17ac37e`, `44fed0f`, `d749744`
 
 <a id="dated-history-declaration"></a>
 
@@ -686,7 +686,7 @@ Corrected MEDDIC so a distant contract renewal reads as looked-for-and-absent ra
 
 ### Delivered
 
-`6528076`, `c9f462b`, `bd320f7`, `481c458`, `227de95`, `67c65f4`, `dd4d459`
+`6f0528e`, `672c91c`, `6b54514`, `48c0155`, `9f8a991`, `da97d48`, `1831d1c`
 
 <a id="commit-history-reconciliation"></a>
 
@@ -749,7 +749,7 @@ Grouped architecture into AI, frontend, backend logic, storage, and integration 
 
 ### Delivered
 
-`042afcc`, `bea3462`, `a94d299`
+`ff6779a`, `7faf21d`, `a94d299`
 
 <a id="team-page-contact-extraction"></a>
 
@@ -777,7 +777,7 @@ Git reconciliation: Shared label merging; fed evidenced subagent signals into de
 
 ### Delivered
 
-`0650afc`, `43f51b4`, `e3e3fb4`, `caac503`, `ce2d35c`, `475f20b`
+`6ec0195`, `6e39c28`, `0ebe098`, `cd90ff7`, `9db12c9`, `ccfd0bd`
 
 <a id="langgraph-workflow-migration"></a>
 
