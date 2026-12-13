@@ -15,9 +15,10 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 - **What was reported:**
   - GitHub listed 20 open advisories against the lockfile on 2026-10-25.
-  - Next.js 16.3.6 carried ten. Two critical ones allow unauthenticated remote code execution:
-    through the image optimization API when SVG files are used (GHSA-2464-fhr4-w9xw), and through
-    `use cache` functions returning typed arrays (GHSA-673q-mjm6-r5xr).
+  - Next.js 16.3.6 carried ten.
+  - Two critical ones allow unauthenticated remote code execution: through the image optimization
+    API when SVG files are used (GHSA-2464-fhr4-w9xw), and through `use cache` functions returning
+    typed arrays (GHSA-673q-mjm6-r5xr).
   - Its two high ones are server-side request forgery in image optimization (GHSA-cjq9-62q9-8jv4)
     and a denial of service in the App Router through Server Actions (GHSA-p3m5-59mp-jv5r).
   - The other six cover cache poisoning and leaks in static and cached pages, metadata image
@@ -118,8 +119,10 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 ### Changed
 
 - **Why:** the README carried every record's details in one collapsed block, so a reader opened the table and then searched the block, and the details had no fixed shape.
-- **Changelog:** `CHANGELOG.md` holds every record this project ever kept, newest first. An entry is its anchor, a dated heading, its summary bullets, then only the subsections it needs: Added, Changed, Fixed, Removed, Checked, Delivered.
-- **Migration:** each earlier record's labelled bullets sit under Changed, its evidence under Checked and its status under Delivered; a record over the block limit became a lead with sub-points. Every statement was carried over; none was shortened.
+- **Changelog:** `CHANGELOG.md` holds every record this project ever kept, newest first.
+  - An entry is its anchor, a dated heading, its summary bullets, then only the subsections it needs: Added, Changed, Fixed, Removed, Checked, Delivered.
+- **Migration:** each earlier record's labelled bullets sit under Changed, its evidence under Checked and its status under Delivered; a record over the block limit became a lead with sub-points.
+  - Every statement was carried over; none was shortened.
 - **README:** the Change history table keeps the newest ten rows, each Details cell opening its entry; the details block and the earlier-history list are gone, and every link into a record now reaches the changelog.
 - **Scope:** Documentation only.
 
@@ -191,8 +194,8 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 ### Checked
 
 - **Evidence:** compared with the previous version, no word is removed, and the headings, anchors,
-  links, code spans, numbers and fenced samples are identical. The README layout, link and history
-  checks pass.
+  links, code spans, numbers and fenced samples are identical.
+  - The README layout, link and history checks pass.
 
 <a id="next-og-advisory-cleared"></a>
 
@@ -205,10 +208,10 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Changed
 
-- **What was reported:** `npm audit` found one critical advisory against Next.js 16.3.3 on the
-  day it was published. The Node.js `ImageResponse` from `next/og` could run attacker-supplied
-  code when untrusted values reach the SVG it renders (GHSA-vcvr-r3jv-pc5j); it affects 16.2.0
-  through 16.3.5.
+- **What was reported:** `npm audit` found one critical advisory against Next.js 16.3.3 on the day
+  it was published.
+  - The Node.js `ImageResponse` from `next/og` could run attacker-supplied code when untrusted
+    values reach the SVG it renders (GHSA-vcvr-r3jv-pc5j); it affects 16.2.0 through 16.3.5.
 - **Exposure:** none found. The project never imports `next/og` or `ImageResponse`, and its
   browser icon is the static `src/app/icon.png`, not a generated image route.
 - **Fix:**
@@ -255,9 +258,10 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 
 ### Checked
 
-- **Evidence:** `npm ci` installs the new version against its published checksum and `npm ls`
-  shows undici 7.29.1 under cheerio. The type check, the 448 unit tests, the coverage gate, the
-  production build, and the 57 end-to-end runs across Chromium, Firefox, and WebKit pass.
+- **Evidence:** `npm ci` installs the new version against its published checksum and `npm ls` shows
+  undici 7.29.1 under cheerio.
+  - The type check, the 448 unit tests, the coverage gate, the production build, and the 57
+    end-to-end runs across Chromium, Firefox, and WebKit pass.
 
 ### Delivered
 
@@ -405,9 +409,9 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
     unchanged.
   - The finer count also shows one untested path: the orchestrator's handling of an analysis worker
     that failed.
-- **Installing:** `npm ci` works with npm 10 and 11. Changing dependencies with npm 10.9.8 fails
-  while it resolves Vitest 4's optional peers ("Cannot read properties of null"), so this lockfile
-  was updated with npm 11.
+- **Installing:** `npm ci` works with npm 10 and 11.
+  - Changing dependencies with npm 10.9.8 fails while it resolves Vitest 4's optional peers
+    ("Cannot read properties of null"), so this lockfile was updated with npm 11.
 - **Unchanged:** `agentRules: false`, application behavior, model requests, browser storage, and
   external access.
 
@@ -431,13 +435,14 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 ### Changed
 
 - Added the selected 1,024-pixel evidence-dossier artwork at `Resources/ProspectCopilotIcon.png`.
-  The dossier, magnifying lens, evidence signals, and qualification gauge represent the project's
-  research-first sales workflow. A transparent rounded-square mask gives every use the same outer
-  silhouette without redrawing the approved artwork.
+  - The dossier, magnifying lens, evidence signals, and qualification gauge represent the project's
+    research-first sales workflow.
+  - A transparent rounded-square mask gives every use the same outer silhouette without redrawing
+    the approved artwork.
 - A 256-pixel copy at `src/app/icon.png` is the browser icon, which Next.js exposes through its App
-  Router icon convention. The master stays outside `src/app/` because every `icon` file there
-  becomes a served icon. The Finder folder uses the master's pixels through ignored macOS
-  custom-icon metadata.
+  Router icon convention.
+  - The master stays outside `src/app/` because every `icon` file there becomes a served icon.
+  - The Finder folder uses the master's pixels through ignored macOS custom-icon metadata.
 - This presentation change does not alter model requests, scoring, browser storage, external access,
   or deployment status.
 
@@ -573,7 +578,8 @@ Local documentation update; initially delivered uncommitted and recorded in `830
 - a single pairing helper beside the subagent definitions replaced all three.
 - Remaining index reads were corrected at their own level: regex capture groups now narrow before use, fragment stripping uses the URL API instead of splitting on a hash, and provably-safe reads name their value rather than asserting it.
 - Removed two pieces of dead code: a phone-number extraction that ran a loose regex over every fetched page and was read by nothing, and an unreachable cancellation branch whose guard had already thrown.
-- The branch coverage floor moved from 91 to 90 because the new guards are unreachable by construction and count toward the denominator - covered branches rose from 931 to 934 while the total rose from 1,020 to 1,028. 393 tests, 57 end-to-end runs, typecheck, and the production build pass.
+- The branch coverage floor moved from 91 to 90 because the new guards are unreachable by construction and count toward the denominator - covered branches rose from 931 to 934 while the total rose from 1,020 to 1,028.
+  - 393 tests, 57 end-to-end runs, typecheck, and the production build pass.
 
 ### Delivered
 
@@ -612,7 +618,8 @@ A README claim that the endpoint was covered end to end was also wrong - every e
 
 The endpoint went from 36% to 97% of statements and 29% to 88% of branches, the graph from 45% to 96% of branches, and the workflow directory from 87% to 98%.
 
-- Coverage floors were raised to hold the result and now pin branches, not just statements, since a routing bug breaks a decision rather than a line count. 340 unit tests, 57 end-to-end runs, typecheck, and the production build pass;
+- Coverage floors were raised to hold the result and now pin branches, not just statements, since a routing bug breaks a decision rather than a line count.
+  - 340 unit tests, 57 end-to-end runs, typecheck, and the production build pass;
 - overall statement coverage is 82%.
 - Closed the last untested decisions, in the standalone skill's discovery briefing: every fallback for a field the site does not publish was unexercised, so nothing checked the promise the skill's own prompt makes - that unverifiable data is marked rather than guessed.
 - Three tests now drive a page that publishes nothing and a contact carrying a LinkedIn but no job title,
@@ -771,9 +778,10 @@ Grouped architecture into AI, frontend, backend logic, storage, and integration 
   note into the project README.
 
 Git reconciliation: Shared label merging; fed evidenced subagent signals into deterministic
-  scorers; graded MEDDIC completeness and corrected zero-funding budgets. Rebuilt team-page contact
-  extraction, excluded people employed elsewhere, widened subpage discovery, wired the updated
-  scoring, and removed dead code under strict unused checks.
+scorers; graded MEDDIC completeness and corrected zero-funding budgets.
+
+Rebuilt team-page contact extraction, excluded people employed elsewhere, widened subpage
+discovery, wired the updated scoring, and removed dead code under strict unused checks.
 
 ### Delivered
 
