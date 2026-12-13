@@ -57,9 +57,10 @@ LLM_ALLOWED_BASE_URLS="https://api.openai.com/v1,http://127.0.0.1:11434/v1" npm 
 <!-- project-control:section=workflows -->
 ## Workflow
 
-1. Type a message in the chat page. A stateless LangGraph request workflow asks the intent router to
-   classify it against six skills: **prospect** (full audit), **research**, **qualify**,
-   **contacts**, **outreach**, **match** (rank candidate prospects for a product) - or plain chat.
+1. Type a message in the chat page.
+   - A stateless LangGraph request workflow asks the intent router to classify it against six
+     skills: **prospect** (full audit), **research**, **qualify**, **contacts**, **outreach**,
+     **match** (rank candidate prospects for a product) - or plain chat.
 2. **Prospect** runs the full pipeline:
 
    ```text
@@ -161,7 +162,8 @@ Ask where to sell or where to buy a product and the assistant uses the same matc
 - A separate action on each card starts a full review of that company.
 - Discovery mode (naming no companies) asks the same LLM to suggest candidates directly from its own knowledge - there is no separate search API.
 
-- Every suggested company still gets its homepage fetched and scored like any other candidate, so a wrong or outdated guess just means that one gets skipped rather than shown. Naming a few candidates yourself avoids relying on the model's guesses at all.
+- Every suggested company still gets its homepage fetched and scored like any other candidate, so a wrong or outdated guess just means that one gets skipped rather than shown.
+  - Naming a few candidates yourself avoids relying on the model's guesses at all.
 
 ```
 we sell payroll software for mid-market companies, who should we target?

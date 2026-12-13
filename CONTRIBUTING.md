@@ -27,9 +27,9 @@ repository.
 
 ## Privacy and security boundaries
 
-- Preserve the bring-your-own-key design. The LLM API key stays in its separate browser
-  `localStorage` record, is sent only with a request, and must never be logged or persisted by the
-  server.
+- Preserve the bring-your-own-key design.
+  - The LLM API key stays in its separate browser `localStorage` record, is sent only with a
+    request, and must never be logged or persisted by the server.
 - Keep conversations and generated reports in browser IndexedDB. Adding server-side persistence
   requires an explicit storage, ownership, and privacy design.
 - Keep provider destinations server-approved through `LLM_ALLOWED_BASE_URLS`; browser input alone
