@@ -1,25 +1,20 @@
-# Prospect Copilot
+# 💼 Prospect Copilot
+
+> Prospect Copilot is a multilingual chat app for sales research and product sourcing.
 
 ![Platform](https://img.shields.io/badge/Platform-Web%20app-blue) ![Next.js](https://img.shields.io/badge/Next.js-16-orange) ![History](https://img.shields.io/badge/History-dated-9f9f9f) ![React](https://img.shields.io/badge/React-19-61dafb) ![Node](https://img.shields.io/badge/Node-20%2B-brightgreen) ![Models](https://img.shields.io/badge/Models-OpenAI--compatible-9f9f9f)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Change history](#change-history)
+[Quick start](#-quick-start) · [Architecture](#-architecture) · [Change history](#-change-history)
 
 <!-- project-control:section=overview -->
-## Overview
-
-Prospect Copilot is a multilingual chat app for sales research and product sourcing.
-
-- **Origin:** A standalone TypeScript rewrite of [`zubair-trabzada/ai-sales-team-claude`](https://github.com/zubair-trabzada/ai-sales-team-claude). [Architecture](#architecture) explains Next.js, LangGraph, and LangChain.
-
-<!-- project-control:section=overview -->
-## Capabilities
+## ✨ Capabilities
 
 - **Prospects:** Research companies, qualify opportunities, find decision makers, and draft outreach.
 - **Products:** Find and rank likely buyers or sellers.
 - **Results:** Read evidence-backed reports and retained conversation cards; stop an active request when needed.
 - **Models:** Use your key with an approved OpenAI-compatible endpoint. The default is DeepSeek at `https://api.deepseek.com`, model `deepseek-chat`.
 
-## Quick start
+## 🚀 Quick start
 
 Run these commands from `Prospect Copilot/`. Requires Node.js 20 or newer.
 
@@ -55,7 +50,7 @@ LLM_ALLOWED_BASE_URLS="https://api.openai.com/v1,http://127.0.0.1:11434/v1" npm 
 - This prevents the chat endpoint from being used to contact internal services while still allowing an administrator to opt in a local provider.
 
 <!-- project-control:section=workflows -->
-## Workflow
+## 🔄 Workflow
 
 1. Type a message in the chat page.
    - A stateless LangGraph request workflow asks the intent router to classify it against six
@@ -177,7 +172,7 @@ compare Acme Corp, Globex, and Initech
 ```
 
 <!-- project-control:section=architecture -->
-## Architecture
+## 🧱 Architecture
 
 ### AI & Intelligence
 
@@ -241,7 +236,7 @@ Answers use fetched page evidence; no local embedding model or vector database i
 Each row covers one technology or concept within its category and describes that item's
 project-specific role, read from the current source and dependency manifest.
 
-## Project structure
+## 📁 Project structure
 
 | Path | Responsibility |
 | --- | --- |
@@ -261,7 +256,7 @@ project-specific role, read from the current source and dependency manifest.
 
 Business rules live in `scoring/` and `extract/`, never in a prompt: the model supplies evidenced facts and deterministic TypeScript does every calculation.
 
-## Limits
+## 🚧 Limits
 
 ### Privacy and result quality
 
@@ -278,19 +273,23 @@ Business rules live in `scoring/` and `extract/`, never in a prompt: the model s
 - **Partial results:** Subagent failures reduce the composite score's confidence instead of
   failing the run; partial data is always marked.
 
-## References
+## 🔗 References
+
+### Origin
+
+Prospect Copilot is a standalone TypeScript rewrite of [`zubair-trabzada/ai-sales-team-claude`](https://github.com/zubair-trabzada/ai-sales-team-claude). [Architecture](#-architecture) explains Next.js, LangGraph, and LangChain.
 
 ### Design reference
 
 [Implementation plan](docs/implementation-plan.md) records scope decisions and design references.
 
 <!-- project-control:section=ignore -->
-## Contributing
+## 🤝 Contributing
 
 For source changes, follow the [Prospect Copilot contribution guide](CONTRIBUTING.md).
 
 <!-- project-control:section=history -->
-## Change history
+## ⏳ Change history
 
 ![Changelog history, Aug – Oct 2026: 33 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
 
