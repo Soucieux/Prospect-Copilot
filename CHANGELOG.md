@@ -2,6 +2,36 @@
 
 Every change to Prospect Copilot, newest first, in one shape: the summary from the history table, then what changed, what was checked and how it was delivered. The README's Change history table lists the newest 10 and links here.
 
+<a id="next-16-4-6-and-css-what-8"></a>
+
+## Next.js 16.4.6 and css-what 8 advisories cleared — 2026-12-15
+
+- **Security:** Cleared the 10 moderate advisories GitHub reported: seven in Next.js 16.4.1 and three in css-what 6.2.2, which Cheerio's selector engine uses.
+- **Versions:** Next.js 16.4.6 and css-what 8.1.0; Prospect Copilot now needs Node.js 20.19 or newer.
+- **Exposure:** The app uses no `use cache`, Cache Components, image optimization or Edge routes, and Cheerio reads fetched pages only with the app's own fixed selectors.
+- **Tests:** 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.
+
+### Changed
+
+- **What was reported:**
+  - Next.js 16.4.1 carried four cache leak and poisoning advisories in `use cache` and Cache Components (GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf).
+  - Its other three are an SVG check bypass in image optimization (GHSA-7qx7-33qx-rqx2), cookie exposure on Edge routes (GHSA-f3mh-rxg3-f5g2), and response injection when forwarding fetched responses (GHSA-pc58-hwjq-p385).
+  - css-what 6.2.2 carried three: deeply nested selectors exhaust the call stack when parsed or serialized (GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff), and raw CSS delimiters pass through (GHSA-4x64-245j-54h4).
+- **Fix:**
+  - The manifest asks for `next` ^16.4.6, the newest 16.4 patch, and the lockfile pins it with its platform packages.
+  - No Cheerio release takes a fixed css-what: Cheerio 1.2.0 and cheerio-select 2.1.0, the newest, ask for ^6.1.0. An `overrides` entry holds css-what at 8.1.0 or later.
+  - css-what 8 keeps the functions and selector types of css-what 6. It ships only as an ES module and declares Node.js 20.19 or newer.
+  - So the project's floor rises to match: `engines` in `package.json` and its lockfile ask for `>=20.19.0`, and the README and contribution guide say Node.js 20.19 or newer.
+  - 11 locked versions move: Next.js, its environment package, its eight platform compilers and css-what; none is added or removed.
+- **Unchanged:** `agentRules: false`, application behavior, model requests, browser storage, and external access.
+
+### Checked
+
+- **Evidence:**
+  - `npm audit` reports no vulnerabilities, down from five moderate findings, and `npm ls` shows css-what 8.1.0 under both cheerio-select and css-select.
+  - On Node.js 22, the type check, the 448 unit tests, the coverage gate with unchanged totals, the production build, and the 57 end-to-end runs across Chromium, Firefox, and WebKit pass.
+  - Reinstalling restored `node_modules/next/AGENTS.md`; it was removed again.
+
 <a id="next-16-4-and-zod-4"></a>
 
 ## Next.js 16.4 and Zod 4 advisories cleared — 2026-10-25

@@ -8,7 +8,7 @@ repository.
 
 - Read the [project README](README.md) for supported behavior, setup, architecture, workflows, and
   current evidence.
-- Run source-development commands from this project directory with Node.js 20 or newer.
+- Run source-development commands from this project directory with Node.js 20.19 or newer.
 - Keep each change focused on the requested behavior and match the surrounding TypeScript style.
 - Update the README when a meaningful change affects capabilities, setup, architecture, workflows,
   privacy, or history.
