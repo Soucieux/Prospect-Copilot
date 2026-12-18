@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
   ACTIVE_CONVERSATION_STORAGE_KEY as ACTIVE_CONVERSATION_KEY,
-  API_KEY_STORAGE_KEY as API_KEY_KEY,
+  REMEMBERED_API_KEY_STORAGE_KEY as API_KEY_KEY,
   SETTINGS_STORAGE_KEY as SETTINGS_KEY,
 } from "@/lib/constants";
 

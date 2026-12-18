@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   API_KEY_STORAGE_KEY,
+  REMEMBERED_API_KEY_STORAGE_KEY,
   SETTINGS_STORAGE_KEY,
 } from "@/lib/constants";
 import {
   DEFAULT_SETTINGS,
+  forgetApiKey,
   loadSettings,
-  readStoredSettings,
+  rememberApiKey,
   saveSettings,
 } from "@/lib/settings-storage";
 
@@ -36,86 +38,124 @@ beforeEach(() => {
   storage = memoryStorage();
 });
 
-describe("readStoredSettings", () => {
-  it("accepts only known string fields", () => {
-    const settings = readStoredSettings({
-      baseUrl: "https://api.example.com",
+const FIXTURE_KEY = "synthetic-key";
+const PREFERENCES = { baseUrl: "https://api.example.com", model: "fixture-model" };
+
+describe("provider preferences", () => {
+  it("saves preferences without writing an API key even when given one", () => {
+    const preferences = { ...PREFERENCES, apiKey: FIXTURE_KEY };
+    saveSettings(storage, preferences);
+
+    expect(JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? "")).toEqual(PREFERENCES);
+    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(REMEMBERED_API_KEY_STORAGE_KEY)).toBeNull();
+    expect(loadSettings(storage)).toEqual({
+      settings: PREFERENCES,
+      apiKey: "",
+      remembered: false,
+      legacy: "none",
+    });
+  });
+
+  it.each(["corrupt", "null", "[]"])("uses defaults for an invalid settings record", (raw) => {
+    storage.setItem(SETTINGS_STORAGE_KEY, raw);
+    expect(loadSettings(storage).settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("reads only known string preferences", () => {
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+      baseUrl: PREFERENCES.baseUrl,
       model: 42,
       injected: "ignored",
-    });
-    expect(settings.baseUrl).toBe("https://api.example.com");
-    expect(settings.model).toBe(DEFAULT_SETTINGS.model);
-    expect(settings).not.toHaveProperty("injected");
+    }));
+    expect(loadSettings(storage).settings).toEqual({ ...DEFAULT_SETTINGS, baseUrl: PREFERENCES.baseUrl });
   });
 
-  it("falls back to defaults for a non-object value", () => {
-    expect(readStoredSettings("corrupt")).toEqual(DEFAULT_SETTINGS);
-    expect(readStoredSettings(null)).toEqual(DEFAULT_SETTINGS);
+  it("leaves an empty browser store empty after reading defaults", () => {
+    expect(loadSettings(storage).settings).toEqual(DEFAULT_SETTINGS);
+    expect(storage.length).toBe(0);
   });
 });
 
-describe("saveSettings", () => {
-  it("keeps the credential out of the settings record", () => {
-    saveSettings(storage, {
-      baseUrl: "https://api.example.com",
-      model: "test-model",
-      apiKey: "sk-secret-value",
+describe("API key storage", () => {
+  it("restores an explicitly remembered key across preference changes", () => {
+    rememberApiKey(storage, FIXTURE_KEY);
+    saveSettings(storage, PREFERENCES);
+
+    expect(loadSettings(storage)).toEqual({
+      settings: PREFERENCES,
+      apiKey: FIXTURE_KEY,
+      remembered: true,
+      legacy: "none",
     });
-    const record = storage.getItem(SETTINGS_STORAGE_KEY) ?? "";
-    expect(record).not.toContain("sk-secret-value");
-    expect(record).not.toContain("apiKey");
-    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBe("sk-secret-value");
-  });
-});
-
-describe("loadSettings", () => {
-  it("restores what saveSettings wrote", () => {
-    const original = {
-      baseUrl: "https://api.example.com",
-      model: "test-model",
-      apiKey: "sk-secret-value",
-    };
-    saveSettings(storage, original);
-    expect(loadSettings(storage)).toEqual(original);
   });
 
-  it("migrates a key left in the legacy combined record", () => {
-    storage.setItem(
-      SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        baseUrl: "https://api.example.com",
-        model: "test-model",
-        apiKey: "sk-legacy-value",
-      }),
-    );
+  it("forgets every saved key while leaving preferences and other records intact", () => {
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...PREFERENCES, apiKey: FIXTURE_KEY }));
+    storage.setItem(API_KEY_STORAGE_KEY, FIXTURE_KEY);
+    storage.setItem(REMEMBERED_API_KEY_STORAGE_KEY, FIXTURE_KEY);
+    storage.setItem("unrelated-record", "untouched");
 
-    expect(loadSettings(storage).apiKey).toBe("sk-legacy-value");
-    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBe("sk-legacy-value");
+    forgetApiKey(storage);
+    const loaded = loadSettings(storage);
+
+    expect(loaded.settings).toEqual(PREFERENCES);
+    expect(loaded.apiKey).toBe("");
+    expect(loaded.remembered).toBe(false);
+    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(REMEMBERED_API_KEY_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem("unrelated-record")).toBe("untouched");
   });
 
-  it("clears the key out of the legacy record while migrating it", () => {
-    storage.setItem(
-      SETTINGS_STORAGE_KEY,
-      JSON.stringify({ model: "test-model", apiKey: "sk-legacy-value" }),
-    );
+  it.each(["separate", "combined"])("moves an old %s key into the current page only", (format) => {
+    const settings = format === "combined" ? { ...PREFERENCES, apiKey: FIXTURE_KEY } : PREFERENCES;
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    if (format === "separate") storage.setItem(API_KEY_STORAGE_KEY, FIXTURE_KEY);
 
-    loadSettings(storage);
+    const loaded = loadSettings(storage);
 
-    const legacy = storage.getItem(SETTINGS_STORAGE_KEY) ?? "";
-    expect(legacy).not.toContain("sk-legacy-value");
-    expect(legacy).not.toContain("apiKey");
+    expect(loaded).toEqual({
+      settings: PREFERENCES,
+      apiKey: FIXTURE_KEY,
+      remembered: false,
+      legacy: "migrated",
+    });
+    expect(JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? "")).toEqual(PREFERENCES);
+    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(REMEMBERED_API_KEY_STORAGE_KEY)).toBeNull();
+    expect(loadSettings(storage).apiKey).toBe("");
   });
 
-  it("prefers the dedicated record over a stale legacy copy", () => {
-    storage.setItem(
-      SETTINGS_STORAGE_KEY,
-      JSON.stringify({ model: "test-model", apiKey: "sk-stale" }),
-    );
-    storage.setItem(API_KEY_STORAGE_KEY, "sk-current");
-    expect(loadSettings(storage).apiKey).toBe("sk-current");
+  it("prefers the separate old record even if it recorded a cleared key", () => {
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...PREFERENCES, apiKey: FIXTURE_KEY }));
+    storage.setItem(API_KEY_STORAGE_KEY, "");
+
+    expect(loadSettings(storage).apiKey).toBe("");
+    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBeNull();
+    expect(JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? "")).toEqual(PREFERENCES);
   });
 
-  it("returns defaults for an empty store", () => {
-    expect(loadSettings(storage)).toEqual(DEFAULT_SETTINGS);
+  it("keeps a remembered key when removing stale legacy copies", () => {
+    rememberApiKey(storage, FIXTURE_KEY);
+    storage.setItem(API_KEY_STORAGE_KEY, "older-example");
+
+    const loaded = loadSettings(storage);
+
+    expect(loaded.apiKey).toBe(FIXTURE_KEY);
+    expect(loaded.remembered).toBe(true);
+    expect(loaded.legacy).toBe("none");
+    expect(storage.getItem(API_KEY_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the legacy key usable and reports a failed cleanup", () => {
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...PREFERENCES, apiKey: FIXTURE_KEY }));
+    storage.setItem = () => { throw new Error("storage unavailable"); };
+
+    const loaded = loadSettings(storage);
+
+    expect(loaded.apiKey).toBe(FIXTURE_KEY);
+    expect(loaded.remembered).toBe(false);
+    expect(loaded.legacy).toBe("cleanup-failed");
+    expect(storage.getItem(REMEMBERED_API_KEY_STORAGE_KEY)).toBeNull();
   });
 });

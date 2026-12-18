@@ -4,6 +4,19 @@ import type { RouterResult } from "@/lib/agent/schemas";
 import type { MatchCardLabels, ReportState } from "@/lib/chat-types";
 import type { ProspectCategory } from "@/lib/scoring/lead-scorer";
 
+/** Settings text for the browser's API key controls. */
+export const API_KEY_LABELS = {
+  storageHelp: "By default, the key is available until you reload or close this page. Remember it only on a trusted browser.",
+  remember: "Remember API key",
+  forget: "Forget API key",
+  remembered: "This API key is saved in this browser.",
+  migrated: "Your previously saved key is available on this page. Choose Remember API key to keep it after reloading.",
+  readFailed: "Browser storage is unavailable. You can still use a key on this page.",
+  cleanupFailed: "The browser could not remove the saved key. Use Forget API key to try again.",
+  saveFailed: "The browser could not remember the key. It is still available on this page.",
+  preferencesFailed: "The browser could not save your provider settings.",
+} as const;
+
 /** Every app-authored string that can appear while processing one message. */
 export interface RuntimeLabels {
   matchedProspect: string;

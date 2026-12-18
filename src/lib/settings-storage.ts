@@ -1,81 +1,114 @@
-/**
- * Browser persistence for the user's LLM settings.
- *
- * The API key lives in its own record rather than inside the settings object,
- * so anything that reads, renders, or exports the settings cannot carry the
- * credential along with it. Kept out of the page component for the same reason
- * chat-state and chat-history are: it is logic, and logic is testable.
- */
+/** Browser storage for provider preferences and explicitly remembered keys. */
 
 import {
   API_KEY_STORAGE_KEY,
   DEFAULT_LLM_BASE_URL,
   DEFAULT_LLM_MODEL,
+  REMEMBERED_API_KEY_STORAGE_KEY,
   SETTINGS_STORAGE_KEY,
 } from "@/lib/constants";
 
-/** The provider settings one browser holds. */
+/** Non-secret provider preferences. */
 export interface Settings {
   baseUrl: string;
   model: string;
-  apiKey: string;
 }
 
-/** Settings used before the user has saved any of their own. */
+/** Settings before the user saves provider preferences. */
 export const DEFAULT_SETTINGS: Settings = {
   baseUrl: DEFAULT_LLM_BASE_URL,
   model: DEFAULT_LLM_MODEL,
-  apiKey: "",
 };
 
 /**
- * Accept only known string fields from a persisted settings record. The value
- * comes from browser storage, which the user can edit, so its shape is
- * narrowed rather than asserted.
- * @param stored the parsed storage value, of unknown shape
- * @returns the defaults with any valid stored fields applied
+ * Read the settings object, including any legacy fields needed for migration.
+ * @param storage the browser store
+ * @returns the parsed object or an empty record when unavailable or malformed
  */
-export function readStoredSettings(stored: unknown): Settings {
-  if (typeof stored !== "object" || stored === null) return DEFAULT_SETTINGS;
-  const source = stored as Record<string, unknown>;
-  const settings = { ...DEFAULT_SETTINGS };
-  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
-    const value = source[key];
-    if (typeof value === "string") settings[key] = value;
+function readSettingsRecord(storage: Storage): Record<string, unknown> {
+  const raw = storage.getItem(SETTINGS_STORAGE_KEY);
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
   }
-  return settings;
 }
 
 /**
- * Load settings, taking the API key from its own record. Earlier versions kept
- * the key inside the settings blob, so a key found there is moved across once
- * instead of being left behind or lost.
- * @param storage the browser store to read, injectable for tests
- * @returns the restored settings
+ * Remove both older credential representations while preserving the other data.
+ * @param storage the browser store
+ * @param record the saved settings object before any changes
  */
-export function loadSettings(storage: Storage): Settings {
-  let settings = DEFAULT_SETTINGS;
-  const storedSettings = storage.getItem(SETTINGS_STORAGE_KEY);
-  if (storedSettings) {
+function clearLegacyApiKey(storage: Storage, record: Record<string, unknown>): void {
+  if (Object.hasOwn(record, "apiKey")) {
+    const { apiKey: _legacyKey, ...preferences } = record;
+    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(preferences));
+  }
+  storage.removeItem(API_KEY_STORAGE_KEY);
+}
+
+/**
+ * Restore preferences and the current key. Automatically saved older keys are
+ * offered for use in the current page and removed from persistent storage.
+ * @param storage the browser store to read, injectable for tests
+ * @returns provider preferences, the active key and any migration status
+ */
+export function loadSettings(storage: Storage): {
+  settings: Settings;
+  apiKey: string;
+  remembered: boolean;
+  legacy: "none" | "migrated" | "cleanup-failed";
+} {
+  const record = readSettingsRecord(storage);
+  const settings = {
+    baseUrl: typeof record.baseUrl === "string" ? record.baseUrl : DEFAULT_SETTINGS.baseUrl,
+    model: typeof record.model === "string" ? record.model : DEFAULT_SETTINGS.model,
+  };
+  const rememberedKey = storage.getItem(REMEMBERED_API_KEY_STORAGE_KEY);
+  const oldKey = storage.getItem(API_KEY_STORAGE_KEY);
+  const combinedKey = typeof record.apiKey === "string" ? record.apiKey : "";
+  const apiKey = rememberedKey ?? oldKey ?? combinedKey;
+  const remembered = Boolean(rememberedKey);
+  let legacy: ReturnType<typeof loadSettings>["legacy"] = "none";
+  if (oldKey !== null || Object.hasOwn(record, "apiKey")) {
     try {
-      settings = readStoredSettings(JSON.parse(storedSettings));
+      clearLegacyApiKey(storage, record);
+      if (!remembered && apiKey) legacy = "migrated";
     } catch {
-      // Corrupt settings fall back to defaults.
+      legacy = "cleanup-failed";
     }
   }
-  const storedKey = storage.getItem(API_KEY_STORAGE_KEY);
-  if (storedKey !== null) return { ...settings, apiKey: storedKey };
-  if (settings.apiKey) saveSettings(storage, settings);
-  return settings;
+  return { settings, apiKey, remembered, legacy };
 }
 
 /**
- * Persist settings, keeping the credential in its own record.
- * @param storage the browser store to write, injectable for tests
- * @param settings the settings to persist
+ * Save only the model and endpoint. Editing preferences never writes a key.
+ * @param storage the browser store to write
+ * @param settings the provider preferences
  */
-export function saveSettings(storage: Storage, settings: Settings): void {
-  const { apiKey, ...shareable } = settings;
-  storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(shareable));
-  storage.setItem(API_KEY_STORAGE_KEY, apiKey);
+export function saveSettings(storage: Storage, { baseUrl, model }: Settings): void {
+  storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ baseUrl, model }));
+}
+
+/**
+ * Save the current key after the user explicitly chooses Remember.
+ * @param storage the browser store to write
+ * @param apiKey the active key
+ */
+export function rememberApiKey(storage: Storage, apiKey: string): void {
+  clearLegacyApiKey(storage, readSettingsRecord(storage));
+  storage.setItem(REMEMBERED_API_KEY_STORAGE_KEY, apiKey);
+}
+
+/**
+ * Remove any saved key independently of the provider preferences.
+ * @param storage the browser store to update
+ */
+export function forgetApiKey(storage: Storage): void {
+  clearLegacyApiKey(storage, readSettingsRecord(storage));
+  storage.removeItem(REMEMBERED_API_KEY_STORAGE_KEY);
 }

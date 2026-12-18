@@ -28,7 +28,13 @@ npm run dev        # http://localhost:3000
 - `npm run e2e` runs the Playwright specs under `e2e/` against a production build Playwright starts
   itself.
 
-Open the page, paste your DeepSeek API key into the settings bar (base URL and model are pre-filled), and try:
+Open **Settings** and paste your DeepSeek API key. The base URL and model are pre-filled.
+
+- By default, the key lasts until you reload or close the page.
+- On a trusted browser, select **Remember API key** to keep it across reloads. Select **Forget API key** to clear it from this page and browser storage.
+- If an earlier version saved your key automatically, Settings opens with the key available for this page. Select **Remember API key** before reloading if you want to keep it.
+
+Close Settings and try one of these prompts.
 
 ```
 analyze https://stripe.com as a prospect
@@ -85,7 +91,7 @@ LLM_ALLOWED_BASE_URLS="https://api.openai.com/v1,http://127.0.0.1:11434/v1" npm 
 7. Every reply - plain chat, processing logs, full audits, standalone skills, and match cards alike -
    is written in whatever language you write in, not English by default.
 
-Bring your own key: the API key is stored in `localStorage` in *your* browser only and sent per-request as a header. It is never written to disk server-side and never logged.
+The browser sends your API key in a header with each chat request. The server uses it for that request without logging or saving it.
 
 ### Scoring model
 
@@ -211,7 +217,7 @@ compare Acme Corp, Globex, and Initech
 |---|---|
 | IndexedDB | Stores conversations and generated reports in the browser; no server-side conversation database. |
 | idb-keyval | Provides the key-value access layer for IndexedDB persistence. |
-| localStorage | Retains the user's API settings/key in their browser; the server does not persist them. |
+| localStorage | Saves the base URL and model automatically. Only **Remember API key** saves a key, in a separate record. |
 
 ### Integrations & Security
 
@@ -260,7 +266,8 @@ Business rules live in `scoring/` and `extract/`, never in a prompt: the model s
 
 ### Privacy and result quality
 
-- Settings (base URL, model, API key): `localStorage` only.
+- **Saved keys.** A remembered key is readable by scripts running on the same origin. Editing it removes the saved copy. To keep the replacement, select **Remember API key** again.
+- **Removal.** If Settings reports that the browser could not remove a saved key, retry with **Forget API key**. The active key and any surviving saved copy remain available until removal succeeds.
 - Conversations and reports: IndexedDB in the browser. No server-side database exists; the server is
   stateless.
 
@@ -291,7 +298,7 @@ For source changes, follow the [Prospect Copilot contribution guide](CONTRIBUTIN
 <!-- project-control:section=history -->
 ## ⏳ Change history
 
-![Changelog history, Aug – Dec 2026: 35 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
+![Changelog history, Aug – Dec 2026: 36 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
 
 **Change-history numbering:** This project uses dated history and does not assign project-level
 version or build numbers. Follow the [version and build policy](CONTRIBUTING.md#version-and-build-policy).
@@ -302,6 +309,7 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 
 | Record | Date | Highlights | Details |
 |---|---|---|---|
+| Maintenance | 2026-12-18 | <ul><li><strong>Settings</strong> API keys stay in memory by default. You can remember a key in this browser or forget it without losing provider settings or conversations.</li></ul> | [Full record](CHANGELOG.md#optional-api-key-storage) |
 | Maintenance | 2026-12-18 | <ul><li><strong>Dependencies</strong> The lockfile moves Vite to 8.3.7 and semver to 7.8.6.</li></ul> | [Full record](CHANGELOG.md#vite-and-semver-dependencies) |
 | Maintenance | 2026-12-15 | <ul><li><strong>Security:</strong> Cleared the 10 moderate advisories GitHub reported: seven in Next.js 16.4.1 and three in css-what 6.2.2, which Cheerio's selector engine uses.</li><li><strong>Versions:</strong> Next.js 16.4.6 and css-what 8.1.0; Prospect Copilot now needs Node.js 20.19 or newer.</li><li><strong>Exposure:</strong> The app uses no <code>use cache</code>, Cache Components, image optimization or Edge routes, and Cheerio reads fetched pages only with the app's own fixed selectors.</li><li><strong>Tests:</strong> 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#next-16-4-6-and-css-what-8) |
 | Maintenance | 2026-10-25 | <ul><li><strong>Security:</strong> Cleared the 20 advisories GitHub reported, two of them critical remote code execution in Next.js, and the four high ones <code>npm audit</code> added in undici and Zod.</li><li><strong>Versions:</strong> Next.js 16.4.1, sharp 0.35.5, Vitest 4.1.12, Vite 8.3.5, source-map-js 1.2.2, undici 7.30.1 and Zod 4.6.7.</li><li><strong>Exposure:</strong> Zod's was reachable, since it validates the chat request body; the app uses no <code>next/image</code>, <code>use cache</code>, Server Actions, draft mode or static regeneration.</li><li><strong>Tests:</strong> 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#next-16-4-and-zod-4) |
@@ -311,7 +319,6 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 | Documentation | 2026-10-06 | <ul><li><strong>History:</strong> The complete change history now lives in <code>CHANGELOG.md</code>, one entry per change with its summary, what changed, what was checked and how it was delivered; the README table keeps the newest ten rows and opens each entry from its Details cell.</li></ul> | [Full record](CHANGELOG.md#changelog) |
 | Documentation | 2026-10-05 | <ul><li><strong>Cleanup:</strong> Removed the three implemented plan documents under <code>docs/plans/</code>, which nothing linked to; the design document and the implementation plan stay.</li></ul> | [Full record](CHANGELOG.md#plan-documents-removed) |
 | Documentation | 2026-10-05 | <ul><li><strong>Alignment:</strong> The badge row now opens with the platform and names the history mode; the four capability bullets left the Overview for a Capabilities section.</li></ul> | [Full record](CHANGELOG.md#readme-alignment) |
-| Documentation | 2026-10-05 | <ul><li><strong>Structure:</strong> Sections follow the order and names every project README now shares, under a contents line; sections were renamed and moved, and no wording was removed.</li></ul> | [Full record](CHANGELOG.md#readme-skeleton) |
 ---
 
 <!-- project-control:section=ignore -->

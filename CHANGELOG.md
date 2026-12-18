@@ -2,6 +2,24 @@
 
 Every change to Prospect Copilot, newest first, in one shape: the summary from the history table, then what changed, what was checked and how it was delivered. The README's Change history table lists the newest 10 and links here.
 
+<a id="optional-api-key-storage"></a>
+
+## Optional API key storage — 2026-12-18
+
+- **Settings** API keys stay in memory by default. You can remember a key in this browser or forget it without losing provider settings or conversations.
+
+### Changed
+
+- **Remember API key** saves the current key separately from the base URL and model. Editing a remembered key removes its saved copy and keeps the replacement on the current page.
+- **Forget API key** removes stored copies and clears the active key once removal succeeds. Settings reports when the browser cannot save or remove the key.
+- **Earlier versions** saved keys automatically. On upgrade, if you have no explicitly remembered key, Settings offers the old key on this page and clears the legacy entries where browser storage permits. Choose **Remember API key** to keep it across reloads.
+
+### Checked
+
+- **Key storage.** All 13 focused storage tests passed. The isolated Next.js 16.4.6 production build passed, including its TypeScript check.
+- **Browser behavior.** A local browser verified reload, Remember, Forget and legacy migration. A stubbed chat request received the migrated key and model, and the conversation restored after reload.
+- **Playwright.** macOS blocked Chromium at launch. The browser checks above used the desktop browser.
+
 <a id="vite-and-semver-dependencies"></a>
 
 ## Vite and semver dependency updates — 2026-12-18

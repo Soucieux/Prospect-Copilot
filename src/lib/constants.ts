@@ -11,12 +11,11 @@ export const LLM_MODEL_HEADER = "x-llm-model";
 /** localStorage key for the persisted non-secret settings object. */
 export const SETTINGS_STORAGE_KEY = "prospect-copilot:settings";
 
-/**
- * localStorage key holding the API key alone. The key is stored apart from the
- * rest of the settings so anything that reads, displays, or exports the
- * settings record cannot carry the credential along with it.
- */
+/** Former localStorage slot for credentials saved without an explicit choice. */
 export const API_KEY_STORAGE_KEY = "prospect-copilot:api-key";
+
+/** Separate browser record written only when the user chooses Remember. */
+export const REMEMBERED_API_KEY_STORAGE_KEY = "prospect-copilot:remembered-api-key";
 
 /** localStorage key used to reopen the last active saved conversation. */
 export const ACTIVE_CONVERSATION_STORAGE_KEY =

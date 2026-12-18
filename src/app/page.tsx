@@ -11,7 +11,9 @@ import {
 } from "@/lib/constants";
 import {
   DEFAULT_SETTINGS,
+  forgetApiKey,
   loadSettings,
+  rememberApiKey,
   saveSettings,
   type Settings,
 } from "@/lib/settings-storage";
@@ -23,6 +25,7 @@ import type {
   ReportState,
 } from "@/lib/chat-types";
 import {
+  API_KEY_LABELS,
   RUNTIME_LABEL_DEFAULTS,
   buildScoreLabels,
   formatRuntimeLabel,
@@ -69,6 +72,9 @@ const SUGGESTIONS: { title: string; example: string }[] = [
  */
 export default function Home() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [apiKey, setApiKey] = useState("");
+  const [remembered, setRemembered] = useState(false);
+  const [keyStatus, setKeyStatus] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversations, setConversations] = useState<StoredConversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<
@@ -82,6 +88,7 @@ export default function Home() {
   const logRef = useRef<HTMLDivElement>(null);
   const activeRequestRef = useRef<AbortController | null>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
+  const settingsLoaded = useRef(false);
 
   useEffect(() => {
     listConversations()
@@ -102,7 +109,21 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    setSettings(loadSettings(window.localStorage));
+    // Effect replay must keep the key already moved out of older storage.
+    if (settingsLoaded.current) return;
+    settingsLoaded.current = true;
+    try {
+      const loaded = loadSettings(window.localStorage);
+      setSettings(loaded.settings);
+      setApiKey(loaded.apiKey);
+      setRemembered(loaded.remembered);
+      if (loaded.legacy !== "none") {
+        setKeyStatus(loaded.legacy === "migrated" ? API_KEY_LABELS.migrated : API_KEY_LABELS.cleanupFailed);
+        setIsSettingsOpen(true);
+      }
+    } catch {
+      setKeyStatus(API_KEY_LABELS.readFailed);
+    }
   }, []);
 
   useEffect(() => {
@@ -117,8 +138,42 @@ export default function Home() {
    */
   function updateSettings(patch: Partial<Settings>): void {
     const next = { ...settings, ...patch };
-    saveSettings(window.localStorage, next);
     setSettings(next);
+    try {
+      saveSettings(window.localStorage, next);
+    } catch {
+      setKeyStatus(API_KEY_LABELS.preferencesFailed);
+    }
+  }
+
+  /**
+   * Edit the key in memory or clear it and any saved copy.
+   * @param value the key for this page, or an empty string to forget it
+   */
+  function updateApiKey(value: string): void {
+    if (remembered || !value || keyStatus === API_KEY_LABELS.cleanupFailed) {
+      try {
+        forgetApiKey(window.localStorage);
+      } catch {
+        setKeyStatus(API_KEY_LABELS.cleanupFailed);
+        return;
+      }
+    }
+    setApiKey(value);
+    setRemembered(false);
+    setKeyStatus("");
+  }
+
+  /** Save the current key after the user chooses Remember. */
+  function rememberCurrentApiKey(): void {
+    if (!apiKey.trim()) return;
+    try {
+      rememberApiKey(window.localStorage, apiKey);
+      setRemembered(true);
+      setKeyStatus("");
+    } catch {
+      setKeyStatus(API_KEY_LABELS.saveFailed);
+    }
   }
 
   /**
@@ -142,7 +197,7 @@ export default function Home() {
   async function send(overrideText?: string): Promise<void> {
     const text = (overrideText ?? input).trim();
     if (!text || isStreaming) return;
-    if (!settings.apiKey) {
+    if (!apiKey) {
       setError("Add your DeepSeek API key in the settings bar first.");
       return;
     }
@@ -163,7 +218,7 @@ export default function Home() {
       const headers: Record<string, string> = {
         "content-type": "application/json",
         [LLM_BASE_URL_HEADER]: settings.baseUrl,
-        [LLM_API_KEY_HEADER]: settings.apiKey,
+        [LLM_API_KEY_HEADER]: apiKey,
         [LLM_MODEL_HEADER]: settings.model,
       };
       const response = await fetch("/api/chat", {
@@ -451,23 +506,38 @@ export default function Home() {
         >
           <div className="modal" role="dialog" aria-label="Settings">
             <h2>Settings</h2>
-            <p>
-              Your API key stays in this browser (localStorage) and is sent
-              per-request only. It is never stored server-side.
-            </p>
+            <p>{API_KEY_LABELS.storageHelp}</p>
             <div className="field">
               <label htmlFor="setting-api-key">API key</label>
               <input
                 id="setting-api-key"
                 type="password"
                 placeholder="Your DeepSeek API key"
-                value={settings.apiKey}
-                onChange={(event) =>
-                  updateSettings({ apiKey: event.target.value })
-                }
+                autoComplete="off"
+                value={apiKey}
+                onChange={(event) => updateApiKey(event.target.value)}
                 onCopy={(event) => event.preventDefault()}
                 onCut={(event) => event.preventDefault()}
               />
+              <small className="field-help" role="status">
+                {keyStatus || (remembered ? API_KEY_LABELS.remembered : "")}
+              </small>
+              <div className="modal-actions">
+                <button
+                  className="secondary"
+                  disabled={!apiKey.trim() || remembered}
+                  onClick={rememberCurrentApiKey}
+                >
+                  {API_KEY_LABELS.remember}
+                </button>
+                <button
+                  className="secondary"
+                  disabled={!apiKey && keyStatus !== API_KEY_LABELS.cleanupFailed}
+                  onClick={() => updateApiKey("")}
+                >
+                  {API_KEY_LABELS.forget}
+                </button>
+              </div>
             </div>
             <div className="field">
               <label htmlFor="setting-model">Model</label>
