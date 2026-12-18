@@ -2,6 +2,21 @@
 
 Every change to Prospect Copilot, newest first, in one shape: the summary from the history table, then what changed, what was checked and how it was delivered. The README's Change history table lists the newest 10 and links here.
 
+<a id="vite-and-semver-dependencies"></a>
+
+## Vite and semver dependency updates — 2026-12-18
+
+- **Dependencies** The lockfile moves Vite to 8.3.7 and semver to 7.8.6.
+
+### Changed
+
+- **Tooling.** The npm lockfile resolves Vite 8.3.7, Rolldown 1.2.19 and PostCSS 8.5.35.
+- **Version parsing.** The locked semver release moves from 7.8.5 to 7.8.6.
+
+### Checked
+
+- **Tooling.** The isolated npm install, dependency-tree check and Vite configuration load passed. The updated lock returned no OSV matches.
+
 <a id="next-16-4-6-and-css-what-8"></a>
 
 ## Next.js 16.4.6 and css-what 8 advisories cleared — 2026-12-15

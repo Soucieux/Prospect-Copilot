@@ -291,7 +291,7 @@ For source changes, follow the [Prospect Copilot contribution guide](CONTRIBUTIN
 <!-- project-control:section=history -->
 ## ⏳ Change history
 
-![Changelog history, Aug – Dec 2026: 34 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
+![Changelog history, Aug – Dec 2026: 35 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
 
 **Change-history numbering:** This project uses dated history and does not assign project-level
 version or build numbers. Follow the [version and build policy](CONTRIBUTING.md#version-and-build-policy).
@@ -302,6 +302,7 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 
 | Record | Date | Highlights | Details |
 |---|---|---|---|
+| Maintenance | 2026-12-18 | <ul><li><strong>Dependencies</strong> The lockfile moves Vite to 8.3.7 and semver to 7.8.6.</li></ul> | [Full record](CHANGELOG.md#vite-and-semver-dependencies) |
 | Maintenance | 2026-12-15 | <ul><li><strong>Security:</strong> Cleared the 10 moderate advisories GitHub reported: seven in Next.js 16.4.1 and three in css-what 6.2.2, which Cheerio's selector engine uses.</li><li><strong>Versions:</strong> Next.js 16.4.6 and css-what 8.1.0; Prospect Copilot now needs Node.js 20.19 or newer.</li><li><strong>Exposure:</strong> The app uses no <code>use cache</code>, Cache Components, image optimization or Edge routes, and Cheerio reads fetched pages only with the app's own fixed selectors.</li><li><strong>Tests:</strong> 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#next-16-4-6-and-css-what-8) |
 | Maintenance | 2026-10-25 | <ul><li><strong>Security:</strong> Cleared the 20 advisories GitHub reported, two of them critical remote code execution in Next.js, and the four high ones <code>npm audit</code> added in undici and Zod.</li><li><strong>Versions:</strong> Next.js 16.4.1, sharp 0.35.5, Vitest 4.1.12, Vite 8.3.5, source-map-js 1.2.2, undici 7.30.1 and Zod 4.6.7.</li><li><strong>Exposure:</strong> Zod's was reachable, since it validates the chat request body; the app uses no <code>next/image</code>, <code>use cache</code>, Server Actions, draft mode or static regeneration.</li><li><strong>Tests:</strong> 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#next-16-4-and-zod-4) |
 | Documentation | 2026-10-06 | <ul><li><strong>Changelog:</strong> The README's Change history opens with a history strip, <code>CHANGELOG.svg</code>, drawn from the changelog: the entries of every period as shaded cells, release months marked, and the span, total and version range beside them.</li></ul> | [Full record](CHANGELOG.md#history-strip) |
@@ -311,7 +312,6 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 | Documentation | 2026-10-05 | <ul><li><strong>Cleanup:</strong> Removed the three implemented plan documents under <code>docs/plans/</code>, which nothing linked to; the design document and the implementation plan stay.</li></ul> | [Full record](CHANGELOG.md#plan-documents-removed) |
 | Documentation | 2026-10-05 | <ul><li><strong>Alignment:</strong> The badge row now opens with the platform and names the history mode; the four capability bullets left the Overview for a Capabilities section.</li></ul> | [Full record](CHANGELOG.md#readme-alignment) |
 | Documentation | 2026-10-05 | <ul><li><strong>Structure:</strong> Sections follow the order and names every project README now shares, under a contents line; sections were renamed and moved, and no wording was removed.</li></ul> | [Full record](CHANGELOG.md#readme-skeleton) |
-| Documentation | 2026-10-05 | <ul><li><strong>Readability:</strong> Long paragraphs, bullets and table cells are now short leads with sub-points, one fact each; no detail was removed.</li></ul> | [Full record](CHANGELOG.md#readme-structure) |
 ---
 
 <!-- project-control:section=ignore -->
