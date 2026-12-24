@@ -298,7 +298,7 @@ For source changes, follow the [Prospect Copilot contribution guide](CONTRIBUTIN
 <!-- project-control:section=history -->
 ## ⏳ Change history
 
-![Changelog history, Aug – Dec 2026: 36 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
+![Changelog history, Aug – Dec 2026: 37 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
 
 **Change-history numbering:** This project uses dated history and does not assign project-level
 version or build numbers. Follow the [version and build policy](CONTRIBUTING.md#version-and-build-policy).
@@ -309,6 +309,7 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 
 | Record | Date | Highlights | Details |
 |---|---|---|---|
+| Maintenance | 2026-12-24 | <ul><li><strong>Security:</strong> Cleared the high parse5 advisory GitHub reported: a web page holding two broken characters in a row could stop a lookup.</li><li><strong>Still open:</strong> Six domutils advisories stay, because no Cheerio release works with the fixed domutils 4.1.</li><li><strong>Exposure:</strong> A very deeply nested page can still make the lookup of that one website fail or run slowly.</li><li><strong>Tests:</strong> 454 unit tests, the coverage gate, the type check, the production build and 60 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#parse5-8-advisory-cleared) |
 | Maintenance | 2026-12-18 | <ul><li><strong>Settings</strong> API keys stay in memory by default. You can remember a key in this browser or forget it without losing provider settings or conversations.</li></ul> | [Full record](CHANGELOG.md#optional-api-key-storage) |
 | Maintenance | 2026-12-18 | <ul><li><strong>Dependencies</strong> The lockfile moves Vite to 8.3.7 and semver to 7.8.6.</li></ul> | [Full record](CHANGELOG.md#vite-and-semver-dependencies) |
 | Maintenance | 2026-12-15 | <ul><li><strong>Security:</strong> Cleared the 10 moderate advisories GitHub reported: seven in Next.js 16.4.1 and three in css-what 6.2.2, which Cheerio's selector engine uses.</li><li><strong>Versions:</strong> Next.js 16.4.6 and css-what 8.1.0; Prospect Copilot now needs Node.js 20.19 or newer.</li><li><strong>Exposure:</strong> The app uses no <code>use cache</code>, Cache Components, image optimization or Edge routes, and Cheerio reads fetched pages only with the app's own fixed selectors.</li><li><strong>Tests:</strong> 448 unit tests, the coverage gate, the type check, the production build, and 57 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#next-16-4-6-and-css-what-8) |
@@ -318,7 +319,6 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 | Documentation | 2026-10-06 | <ul><li><strong>Audit:</strong> The test tooling gained a Build & Delivery table and its commands in Quick start, and the structure table lists <code>e2e/</code>, <code>docs/</code>, the contributor guide and the changelog.</li></ul> | [Full record](CHANGELOG.md#readme-source-audit) |
 | Documentation | 2026-10-06 | <ul><li><strong>History:</strong> The complete change history now lives in <code>CHANGELOG.md</code>, one entry per change with its summary, what changed, what was checked and how it was delivered; the README table keeps the newest ten rows and opens each entry from its Details cell.</li></ul> | [Full record](CHANGELOG.md#changelog) |
 | Documentation | 2026-10-05 | <ul><li><strong>Cleanup:</strong> Removed the three implemented plan documents under <code>docs/plans/</code>, which nothing linked to; the design document and the implementation plan stay.</li></ul> | [Full record](CHANGELOG.md#plan-documents-removed) |
-| Documentation | 2026-10-05 | <ul><li><strong>Alignment:</strong> The badge row now opens with the platform and names the history mode; the four capability bullets left the Overview for a Capabilities section.</li></ul> | [Full record](CHANGELOG.md#readme-alignment) |
 ---
 
 <!-- project-control:section=ignore -->

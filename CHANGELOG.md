@@ -2,6 +2,40 @@
 
 Every change to Prospect Copilot, newest first, in one shape: the summary from the history table, then what changed, what was checked and how it was delivered. The README's Change history table lists the newest 10 and links here.
 
+<a id="parse5-8-advisory-cleared"></a>
+
+## parse5 8 advisory cleared — 2026-12-24
+
+- **Security:** Cleared the high parse5 advisory GitHub reported: a web page holding two broken characters in a row could stop a lookup.
+- **Still open:** Six domutils advisories stay, because no Cheerio release works with the fixed domutils 4.1.
+- **Exposure:** A very deeply nested page can still make the lookup of that one website fail or run slowly.
+- **Tests:** 454 unit tests, the coverage gate, the type check, the production build and 60 end-to-end runs pass.
+
+### Changed
+
+- **What was reported:**
+  - parse5 7.3.0 stops with an uncaught error on two low surrogate characters in a row (GHSA-wp8c-jm64-5g84).
+  - domutils 3.2.2 carries six about very deep or wide pages: slow searches, slow ordering, slow removal of nested matches, call-stack overflows and repeated feed items.
+    - They are GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr.
+- **Fix:**
+  - Cheerio 1.2.0, the newest, still asks for parse5 ^7.3.0, so an `overrides` entry holds parse5 at 8.1.1 or later, as one already does for css-what.
+  - entities follows from 6.0.1 to 9.0.0, which needs Node.js 20.19, the project's floor already. No other version moves.
+- **Not changed:** domutils stays at 3.2.2.
+  - Version 4 dropped a function that cheerio-select 2.1.0, the newest, still calls, so page reading fails with it.
+  - The advisories say the same: Cheerio users wait for a release that takes domutils 4.1.
+- **What the open advisories mean here:** fetched pages reach the flawed code.
+  - A 44 KB page nested 4,000 levels deep overflows the call stack while its text is read (GHSA-f3vc-4w2g-4762). The app catches that and shows the lookup as failed.
+  - Deeper pages also take longer to search (GHSA-qx47-vpjg-465w): about 7 seconds at 24,000 levels, 0.9 of them in domutils and most of the rest in Cheerio's own selector packages.
+  - Removing nested matches (GHSA-42h4-gpjh-8xhf) runs on every search, but the app starts each search from one element, and a page with 8,000 links took under 0.1 seconds.
+  - In the measured lookups, the other three were not reached: ordering nodes, finding one node, and reading feeds.
+
+### Checked
+
+- **Evidence:**
+  - `npm audit` no longer reports parse5; its five remaining findings all come from domutils.
+  - Over 6,000 generated pages, parse5 7.3.0 stopped with the reported error on 35 and 8.1.1 on none. On the other 5,965 the app read the same details, contacts and text.
+  - On Node.js 22, the type check, the 454 unit tests, the coverage gate with unchanged totals, the production build, and the 60 end-to-end runs across Chromium, Firefox and WebKit pass.
+
 <a id="optional-api-key-storage"></a>
 
 ## Optional API key storage — 2026-12-18
