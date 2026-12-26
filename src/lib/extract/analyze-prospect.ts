@@ -6,6 +6,7 @@
 
 import * as cheerio from "cheerio";
 import { absoluteUrl } from "@/lib/extract/absolute-url";
+import { FetchPageError } from "@/lib/extract/fetch-errors";
 import { jsonLdNodes } from "@/lib/extract/json-ld";
 
 export interface ProspectExtraction {
@@ -82,7 +83,11 @@ export const SUBPAGE_PATTERNS: { name: string; pattern: RegExp }[] =
     pattern: new RegExp(`\\/(${words.join("|")})(\\/|\\?|#|$)`, "i"),
   }));
 
-const EMAIL_PATTERN = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+// A match starts only where a run of address characters starts, and at most 64
+// may stand before the "@", as in a real address. Starting at every letter
+// instead made one long word take hours.
+const EMAIL_PATTERN =
+  /(?<![a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 const PRICING_HREF_PATTERN = new RegExp(SUBPAGE_KEYWORDS.pricing.join("|"), "i");
 const ENTERPRISE_PATTERN = /enterprise|custom pricing|contact (us|sales) for/i;
 
@@ -93,6 +98,12 @@ const MAX_EMAILS = 20;
 // the whole allowance before a footer "about" or "careers" link is reached.
 const MAX_INTERNAL_LINKS = 250;
 
+/** Most elements a page may hold; reading more would hold up the whole app. */
+const MAX_PAGE_ELEMENTS = 100_000;
+
+/** Most elements that may stand inside each other; real pages stay below 100. */
+const MAX_PAGE_DEPTH = 250;
+
 /**
  * Parse a page once for every extractor that reads it. Pass the result to
  * `analyzeProspect`, then `findContacts`, then `htmlToText`, in that order:
@@ -100,9 +111,32 @@ const MAX_INTERNAL_LINKS = 250;
  * already have seen the whole document.
  * @param html raw page HTML
  * @returns the loaded document
+ * @throws FetchPageError when the page is too large or too deep to read
  */
 export function loadPage(html: string): cheerio.CheerioAPI {
-  return cheerio.load(html);
+  const $ = cheerio.load(html);
+  assertReadableSize($);
+  return $;
+}
+
+/**
+ * Refuse a page whose search would hold up the app. Nothing else runs while a
+ * page is searched, so neither the time limit nor the Stop button could end it.
+ * @param $ the document just loaded
+ * @throws FetchPageError when it holds too many elements or levels
+ */
+function assertReadableSize($: cheerio.CheerioAPI): void {
+  let elements = 0;
+  let level = $.root().children().toArray();
+  for (let depth = 0; level.length > 0; depth++) {
+    elements += level.length;
+    if (elements > MAX_PAGE_ELEMENTS || depth > MAX_PAGE_DEPTH) {
+      throw new FetchPageError("response_too_large", "Page too complex to read");
+    }
+    level = level.flatMap((element) =>
+      element.childNodes.filter((child) => "attribs" in child),
+    );
+  }
 }
 
 /**

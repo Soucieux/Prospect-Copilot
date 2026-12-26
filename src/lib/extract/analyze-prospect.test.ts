@@ -185,3 +185,53 @@ describe("parseEmployeeCount", () => {
     expect(parseEmployeeCount(0)).toBeUndefined();
   });
 });
+
+describe("pages built to hold up the app", () => {
+  /** Longest one page may take here; before the limits these took from seconds to hours. */
+  const TIME_LIMIT_MS = 5_000;
+
+  /**
+   * Read a page with every extractor, as discovery does.
+   * @param html the page
+   * @returns the addresses found and the milliseconds it took
+   */
+  function read(html: string): { emails: string[]; milliseconds: number } {
+    const start = performance.now();
+    const $ = loadPage(html);
+    const { emails, companyName } = analyzeProspect(html, PAGE_URL, $);
+    findContacts(html, companyName, $);
+    htmlToText(html, $);
+    return { emails, milliseconds: performance.now() - start };
+  }
+
+  it("reads a page that is one long word, and finds the address after it", () => {
+    const { emails, milliseconds } = read(`<p>${"a".repeat(2_900_000)}</p><p>jo@acme.com</p>`);
+
+    expect(emails).toEqual(["jo@acme.com"]);
+    expect(milliseconds).toBeLessThan(TIME_LIMIT_MS);
+  });
+
+  it("reads a page with many names beside one LinkedIn profile", () => {
+    /** Spell a number in letters, so every name is a different one. */
+    const letters = (value: number): string =>
+      [...value.toString().padStart(5, "0")].map((digit) => "abcdefghij"[Number(digit)]).join("");
+    const names = Array.from({ length: 20_000 }, (_, index) => `<p>Ann B${letters(index)}</p>`).join("");
+
+    const { milliseconds } = read(`${names}<a href="https://linkedin.com/in/x">x</a>`);
+
+    expect(milliseconds).toBeLessThan(TIME_LIMIT_MS);
+  });
+
+  it.each([
+    ["too many levels", `${"<div>".repeat(300)}x${"</div>".repeat(300)}`],
+    ["too many elements", "<i></i>".repeat(100_001)],
+  ])("refuses a page with %s", (_kind, html) => {
+    expect(() => loadPage(html)).toThrow(/too complex/);
+  });
+
+  it("reads a page as deep and as full as an ordinary one can be", () => {
+    const section = `${"<div>".repeat(100)}<p>Text</p>${"</div>".repeat(100)}`;
+
+    expect(htmlToText("", loadPage(section.repeat(200)))).toMatch(/^Text/);
+  });
+});
