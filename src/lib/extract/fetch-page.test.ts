@@ -330,6 +330,24 @@ describe("fetchWithVariants", () => {
     expect(addressAttempts).toEqual([0, 1]);
   });
 
+  it.each([
+    ["https://www.example.com", ["https://www.example.com/", "https://www.example.com/", "https://example.com/"]],
+    ["example.com", ["https://example.com/", "https://example.com/", "https://example.com/"]],
+    ["http://example.com", ["http://example.com/", "http://example.com/", "http://example.com/"]],
+  ])("never moves %s from https to plain http", async (address, expected) => {
+    const tried: string[] = [];
+    const fetchAttempt = async (raw: string): Promise<never> => {
+      tried.push(raw);
+      throw new FetchPageError("connection_reset", "cut off", { retryable: true });
+    };
+
+    await expect(
+      fetchWithVariants(address, undefined, retryRuntime(fetchAttempt)),
+    ).rejects.toMatchObject({ code: "connection_reset" });
+
+    expect(tried).toEqual(expected);
+  });
+
   it("honors a bounded Retry-After delay", async () => {
     const delay = vi.fn(async () => undefined);
     const fetchAttempt = vi

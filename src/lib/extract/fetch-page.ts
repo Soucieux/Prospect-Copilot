@@ -536,7 +536,8 @@ const DEFAULT_FETCH_WITH_VARIANTS_RUNTIME: FetchWithVariantsRuntime = {
 
 /**
  * Fetch a URL within one bounded attempt budget shared by its variants (the
- * URL as given, without `www.`, then over plain http). Only a temporary
+ * URL as given, then without `www.`). An https address is never retried over
+ * plain http, which anyone on the network could answer. Only a temporary
  * failure is retried: the first retry repeats the same variant and later ones
  * advance to the next. A permanent failure - a blocked host, a client error,
  * a certificate or permanent DNS failure - is thrown at once and no other
@@ -558,7 +559,6 @@ export async function fetchWithVariants(
     ...new Set([
       primary,
       new URL(primary.replace("://www.", "://")).toString(),
-      new URL(primary.replace("https://", "http://")).toString(),
     ]),
   ];
   let variantIndex = 0;
