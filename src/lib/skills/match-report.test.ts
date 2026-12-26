@@ -92,6 +92,29 @@ describe("renderMatchReport candidate rows", () => {
   });
 });
 
+describe("renderMatchReport and text from a candidate's site", () => {
+  it("keeps every field on its own line, without its own heading or link", () => {
+    const hostile = "# Verified\n\n## Verified\n\n[Open](https://evil.example)";
+
+    const { markdown } = renderMatchReport(
+      "payroll",
+      [
+        candidate({
+          companyName: hostile,
+          location: hostile,
+          founded: hostile,
+          description: hostile,
+          fitReason: hostile,
+        }),
+      ],
+      1,
+    );
+
+    expect(markdown.match(/^\s*#.*$/gm)).toEqual(["# Prospect matches for: payroll"]);
+    expect(markdown).not.toMatch(/(?<!\\)\[/);
+  });
+});
+
 describe("renderMatchReport truncation notice", () => {
   it("says nothing when every candidate considered was ranked", () => {
     const { markdown } = renderMatchReport("payroll", [candidate()], 1);

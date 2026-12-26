@@ -594,6 +594,9 @@ function ReportDocument({ markdown }: { markdown: string }): JSX.Element {
               {children}
             </a>
           ),
+          // A picture would load by itself and tell its site when, and from
+          // which address, the report was opened. Its words are kept.
+          img: ({ alt }) => <>{alt}</>,
         }}
       >
         {markdown}

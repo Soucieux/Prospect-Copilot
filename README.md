@@ -129,6 +129,9 @@ Retries have one owner per operation:
 - The secure URL fetcher retries only temporary DNS, transport, rate-limit, or server failures.
   Invalid URLs, private/blocked addresses, permanent client errors, certificate failures, excessive
   redirects, and cancellation are not retried.
+- HTTPS retries keep HTTPS. Enter `http://` to request a site directly over plain HTTP.
+- Extraction stops above 100,000 elements or a nesting depth of 250 in the parsed page.
+- Company and contact names from websites appear as plain text in reports. Pictures appear as their descriptions.
 - URL retry backoff is cancellable, redirect and DNS safety checks run on every attempt, validated
   DNS addresses rotate between temporary connection failures, and oversized responses are stopped
   while bytes arrive rather than buffered completely.
@@ -298,7 +301,7 @@ For source changes, follow the [Prospect Copilot contribution guide](CONTRIBUTIN
 <!-- project-control:section=history -->
 ## ⏳ Change history
 
-![Changelog history, Aug – Dec 2026: 37 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
+![Changelog history, Aug – Dec 2026: 38 entries; busiest September 2026 (17); no releases yet.](CHANGELOG.svg)
 
 **Change-history numbering:** This project uses dated history and does not assign project-level
 version or build numbers. Follow the [version and build policy](CONTRIBUTING.md#version-and-build-policy).
@@ -309,6 +312,7 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 
 | Record | Date | Highlights | Details |
 |---|---|---|---|
+| Maintenance | 2026-12-25 | <ul><li><strong>Reports:</strong> Company and contact names from websites appear as plain text in reports.</li><li><strong>Page limits:</strong> The extractor refuses parsed pages above 100,000 elements or a nesting depth of 250.</li><li><strong>Encryption:</strong> HTTPS retries keep HTTPS.</li><li><strong>LinkedIn:</strong> Personal profile links must use a LinkedIn hostname.</li></ul> | [Full record](CHANGELOG.md#web-pages-kept-in-their-place) |
 | Maintenance | 2026-12-24 | <ul><li><strong>Security:</strong> Cleared the high parse5 advisory GitHub reported: a web page holding two broken characters in a row could stop a lookup.</li><li><strong>Still open:</strong> Six domutils advisories stay, because no Cheerio release works with the fixed domutils 4.1.</li><li><strong>Exposure:</strong> A very deeply nested page can still make the lookup of that one website fail or run slowly.</li><li><strong>Tests:</strong> 454 unit tests, the coverage gate, the type check, the production build and 60 end-to-end runs pass.</li></ul> | [Full record](CHANGELOG.md#parse5-8-advisory-cleared) |
 | Maintenance | 2026-12-18 | <ul><li><strong>Settings</strong> API keys stay in memory by default. You can remember a key in this browser or forget it without losing provider settings or conversations.</li></ul> | [Full record](CHANGELOG.md#optional-api-key-storage) |
 | Maintenance | 2026-12-18 | <ul><li><strong>Dependencies</strong> The lockfile moves Vite to 8.3.7 and semver to 7.8.6.</li></ul> | [Full record](CHANGELOG.md#vite-and-semver-dependencies) |
@@ -318,7 +322,6 @@ One record per change; complete details and evidence are in [CHANGELOG.md](CHANG
 | Documentation | 2026-10-06 | <ul><li><strong>Layout:</strong> The line of section links under the title now holds three quick links, Quick start, Architecture and Change history, in place of one for every section; the outline of the whole README is the one GitHub, Obsidian and Project Control provide.</li></ul> | [Full record](CHANGELOG.md#three-quick-links) |
 | Documentation | 2026-10-06 | <ul><li><strong>Audit:</strong> The test tooling gained a Build & Delivery table and its commands in Quick start, and the structure table lists <code>e2e/</code>, <code>docs/</code>, the contributor guide and the changelog.</li></ul> | [Full record](CHANGELOG.md#readme-source-audit) |
 | Documentation | 2026-10-06 | <ul><li><strong>History:</strong> The complete change history now lives in <code>CHANGELOG.md</code>, one entry per change with its summary, what changed, what was checked and how it was delivered; the README table keeps the newest ten rows and opens each entry from its Details cell.</li></ul> | [Full record](CHANGELOG.md#changelog) |
-| Documentation | 2026-10-05 | <ul><li><strong>Cleanup:</strong> Removed the three implemented plan documents under <code>docs/plans/</code>, which nothing linked to; the design document and the implementation plan stay.</li></ul> | [Full record](CHANGELOG.md#plan-documents-removed) |
 ---
 
 <!-- project-control:section=ignore -->

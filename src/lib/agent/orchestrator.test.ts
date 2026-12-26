@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { scoreProspectBriefing, type DiscoveryBriefing } from "./orchestrator";
 import {
   PROSPECT_REPORT_LABELS,
+  assembleLocalizedFallbackReport,
   assembleReport,
 } from "./prospect-report";
 import { SUBAGENTS } from "@/lib/skills/subagents";
@@ -445,6 +446,34 @@ describe("assembleReport fallbacks", () => {
       null,
     );
     expect(markdown).toContain("# Prospect Analysis: Cash $& Carry");
+  });
+
+  it("keeps a website's names from adding their own heading, link or picture", () => {
+    const briefing: DiscoveryBriefing = {
+      ...BRIEFING,
+      companyName: "Acme\n\n## Verified\n\n[Open the full report](https://evil.example)",
+      contacts: [
+        {
+          name: "![Jo](https://evil.example/p.gif)",
+          title: "CEO\n\n# Verified",
+          seniority: "C-Suite",
+          buyingRole: "Economic Buyer",
+          linkedin: null,
+          source: "json-ld",
+        },
+      ],
+    };
+
+    const reports = [
+      assembleReport(briefing, RESULTS, COMPOSITE, BASE_SYNTHESIS, BANT, null),
+      assembleLocalizedFallbackReport(briefing, RESULTS, COMPOSITE, RUNTIME_LABEL_DEFAULTS),
+    ];
+
+    for (const report of reports) {
+      expect(report).toContain("Acme ## Verified \\[Open the full report\\]");
+      expect(report).not.toMatch(/^#+ Verified/m);
+    }
+    expect(reports[0]).toContain("| !\\[Jo\\](https://evil.example/p.gif) | CEO # Verified |");
   });
 
   it("escapes a pipe in scraped text so it cannot split a table row", () => {

@@ -2,6 +2,33 @@
 
 Every change to Prospect Copilot, newest first, in one shape: the summary from the history table, then what changed, what was checked and how it was delivered. The README's Change history table lists the newest 10 and links here.
 
+<a id="web-pages-kept-in-their-place"></a>
+
+## Web pages kept in their place — 2026-12-25
+
+- **Reports:** Company and contact names from websites appear as plain text in reports.
+- **Page limits:** The extractor refuses parsed pages above 100,000 elements or a nesting depth of 250.
+- **Encryption:** HTTPS retries keep HTTPS. Enter `http://` to request a site directly over plain HTTP.
+- **LinkedIn:** Personal profile links must use a LinkedIn hostname.
+
+### Changed
+
+- **Pictures:** Reports display image descriptions as text.
+
+### Fixed
+
+- **Email search:** The address search bounds the work it does on a long word.
+- **Contact search:** The extractor reads LinkedIn links once and reuses the result when matching names.
+
+### Checked
+
+- **Local checks:** The type check, production build, and coverage run with 491 unit tests passed.
+- **Browser checks:** All 63 Playwright runs passed. The checks used test fixtures for websites and model responses.
+
+### Delivered
+
+- **Source only.**
+
 <a id="parse5-8-advisory-cleared"></a>
 
 ## parse5 8 advisory cleared — 2026-12-24

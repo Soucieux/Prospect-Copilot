@@ -50,6 +50,21 @@ test("renders progress and a report scorecard", async ({ page }) => {
   await expect(page.locator(".scorecard-row")).toContainText("Company Fit");
 });
 
+test("shows a picture's words and never loads the picture", async ({ page }) => {
+  await seedApiKey(page);
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(request.url()));
+  await stubChat(page, [
+    { type: "token", text: "Before ![company logo](https://tracker.example/p.gif) after" },
+  ]);
+  await page.goto("/");
+  await sendMessage(page, "hi");
+
+  await expect(page.locator(".message.assistant")).toContainText("Before company logo after");
+  await expect(page.locator(".message.assistant img")).toHaveCount(0);
+  expect(requested.filter((url) => url.includes("tracker.example"))).toEqual([]);
+});
+
 test("surfaces a server error without leaving the page broken", async ({
   page,
 }) => {

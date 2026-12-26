@@ -5,6 +5,7 @@
  */
 
 import { NOT_PUBLICLY_AVAILABLE } from "@/lib/constants";
+import { plainText } from "@/lib/markdown";
 import type { SubagentResult, SynthesisResult } from "@/lib/agent/schemas";
 import type { DiscoveryBriefing } from "@/lib/agent/orchestrator";
 import { subagentOutcomes } from "@/lib/skills/subagents";
@@ -188,7 +189,7 @@ export function assembleLocalizedFallbackReport(
   runtimeLabels: RuntimeLabels,
 ): string {
   const lines = [
-    `# ${briefing.companyName ?? briefing.url}`,
+    `# ${plainText(briefing.companyName ?? briefing.url)}`,
     "",
     formatRuntimeLabel(runtimeLabels.synthesizingTemplate, {
       score: composite.score,
@@ -216,13 +217,13 @@ export function assembleLocalizedFallbackReport(
 }
 
 /**
- * Make scraped or model-written text safe inside one Markdown table cell: a
+ * Make model-written text safe inside one Markdown table cell: a
  * literal pipe would start a new column, and a line break would end the row.
  * @param value the cell text
- * @returns the text with line breaks collapsed and pipes escaped
+ * @returns the text with runs of space and line breaks collapsed and pipes escaped
  */
 function tableCell(value: string): string {
-  return value.replace(/\s*[\r\n]+\s*/g, " ").replaceAll("|", "\\|");
+  return value.replace(/\s+/g, " ").replaceAll("|", "\\|");
 }
 
 /** Report-label key for each MEDDIC element, keyed by its stable code. */
@@ -297,7 +298,7 @@ export function assembleReport(
 
   const today = new Date().toISOString().slice(0, 10);
   const reportTitle = formatRuntimeLabel(labels.reportTitleTemplate, {
-    company: briefing.companyName ?? briefing.url,
+    company: plainText(briefing.companyName ?? briefing.url),
   });
   const lines: string[] = [
     `# ${reportTitle}`,
@@ -394,7 +395,7 @@ export function assembleReport(
     );
     for (const contact of briefing.contacts.slice(0, MAX_CONTACTS_IN_REPORT)) {
       lines.push(
-        `| ${tableCell(contact.name)} | ${tableCell(contact.title ?? labels.notAvailable)} | ${seniorityLabel(contact.seniority)} | ${buyingRoleLabel(contact.buyingRole)} | ${contact.linkedin ?? "-"} |`,
+        `| ${plainText(contact.name)} | ${plainText(contact.title ?? labels.notAvailable)} | ${seniorityLabel(contact.seniority)} | ${buyingRoleLabel(contact.buyingRole)} | ${contact.linkedin ?? "-"} |`,
       );
     }
     lines.push("", "---", "");

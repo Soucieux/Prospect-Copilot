@@ -14,6 +14,7 @@ import {
   type MatchSkillResult,
 } from "@/lib/skills/match";
 import { formatRuntimeLabel, matchCardLabels } from "@/lib/localization";
+import { plainText } from "@/lib/markdown";
 
 /** Most candidates one match report will show. */
 const MATCH_RESULT_LIMIT = 8;
@@ -79,17 +80,17 @@ export function renderMatchReport(
     "",
   ];
   ranked.forEach((candidate, index) => {
-    lines.push(`${index + 1}. **${candidate.companyName}** - ${candidate.score}/100`);
+    lines.push(`${index + 1}. **${plainText(candidate.companyName)}** - ${candidate.score}/100`);
     if (candidate.location || candidate.founded) {
       const parts = [
-        candidate.location ? `${labels.locationLabel}: ${candidate.location}` : null,
-        candidate.founded ? `${labels.foundedLabel}: ${candidate.founded}` : null,
+        candidate.location ? `${labels.locationLabel}: ${plainText(candidate.location)}` : null,
+        candidate.founded ? `${labels.foundedLabel}: ${plainText(candidate.founded)}` : null,
       ].filter((part): part is string => part !== null);
       lines.push(`   ${parts.join(" · ")}`);
     }
     lines.push(
-      `   ${candidate.description}`,
-      `   ${labels.fitLabel}: ${candidate.fitReason}`,
+      `   ${plainText(candidate.description)}`,
+      `   ${labels.fitLabel}: ${plainText(candidate.fitReason)}`,
       `   ${candidate.url}`,
       "",
     );
