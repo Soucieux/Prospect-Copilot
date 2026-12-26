@@ -36,7 +36,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 - **Security:** Cleared the high parse5 advisory GitHub reported: a web page holding two broken characters in a row could stop a lookup.
 - **Still open:** Six domutils advisories stay, because no Cheerio release works with the fixed domutils 4.1.
 - **Exposure:** A very deeply nested page can still make the lookup of that one website fail or run slowly.
-- **Tests:** 454 unit tests, the coverage gate, the type check, the production build and 60 end-to-end runs pass.
+- **Tests:** 453 unit tests, the coverage gate, the type check, the production build and 60 end-to-end runs pass.
 
 ### Changed
 
@@ -61,7 +61,7 @@ Every change to Prospect Copilot, newest first, in one shape: the summary from t
 - **Evidence:**
   - `npm audit` no longer reports parse5; its five remaining findings all come from domutils.
   - Over 6,000 generated pages, parse5 7.3.0 stopped with the reported error on 35 and 8.1.1 on none. On the other 5,965 the app read the same details, contacts and text.
-  - On Node.js 22, the type check, the 454 unit tests, the coverage gate with unchanged totals, the production build, and the 60 end-to-end runs across Chromium, Firefox and WebKit pass.
+  - On Node.js 22, the type check, the 453 unit tests, the coverage gate with unchanged totals, the production build, and the 60 end-to-end runs across Chromium, Firefox and WebKit pass.
 
 <a id="optional-api-key-storage"></a>
 
