@@ -198,3 +198,38 @@ describe("findContacts LinkedIn URL normalization", () => {
     expect(jane?.linkedin).toBe("https://www.linkedin.com/in/jane-doe");
   });
 });
+
+describe("findContacts and LinkedIn addresses", () => {
+  it.each([
+    "https://evil.example/linkedin.com/in/jo",
+    "https://linkedin.com.evil.example/in/jo",
+    "https://notlinkedin.com/in/jo",
+    "https://evil.example/?u=https://www.linkedin.com/in/jo",
+    "https://www.linkedin.com@evil.example/in/jo",
+    "javascript:alert(1)//linkedin.com/in/jo",
+  ])("does not take %s for a profile", (link) => {
+    const person = JSON.stringify({ "@type": "Person", name: "Jo Bloggs", jobTitle: "CEO", sameAs: [link] });
+
+    const contacts = findContacts(
+      `<script type="application/ld+json">${person}</script><p>Ann Smith</p><p>CTO</p><a href="${link}">x</a>`,
+    );
+
+    expect(contacts.map((contact) => contact.linkedin)).toEqual([null, null]);
+  });
+
+  it("keeps only the profile's own address, without what follows it", () => {
+    const link = "https://uk.linkedin.com/in/jo-bloggs/?x=|[Sign in](https://evil.example)";
+    const person = JSON.stringify({ "@type": "Person", name: "Jo Bloggs", sameAs: [link] });
+
+    const contacts = findContacts(`<script type="application/ld+json">${person}</script>`);
+
+    expect(contacts[0]?.linkedin).toBe("https://uk.linkedin.com/in/jo-bloggs");
+  });
+
+  it("names no profile when a container links several", () => {
+    const contacts = findContacts(`<div><p>Ann Smith</p><p>CTO</p>
+      <a href="https://linkedin.com/in/ann">a</a><a href="https://linkedin.com/in/bob">b</a></div>`);
+
+    expect(contacts[0]?.linkedin).toBeNull();
+  });
+});

@@ -28,10 +28,11 @@ export interface ContactCandidate {
 const TITLE_PATTERN =
   /\b(CEO|CTO|CFO|COO|CIO|CRO|CMO|CPO|CISO|CHRO|Chief\s+\w+|VP\b|Vice President|Director|Head of|Manager|Founder|Co-?founder|President|Chairman)\b/i;
 
-const LINKEDIN_PERSON_PATTERN = /linkedin\.com\/in\//i;
+/** LinkedIn's own host, or one of its country hosts such as uk.linkedin.com. */
+const LINKEDIN_HOST_PATTERN = /^(?:[a-z-]+\.)*linkedin\.com$/;
 
-/** Anchors that link to a personal LinkedIn profile. */
-const LINKEDIN_PERSON_SELECTOR = 'a[href*="linkedin.com/in/"]';
+/** The path of a personal profile, as an already-parsed URL spells it. */
+const LINKEDIN_PERSON_PATH_PATTERN = /^\/in\/([\w%.~-]+)/;
 
 /** Longest a neighbouring text run can be and still read as a job title. */
 const MAX_TITLE_LENGTH = 80;
@@ -184,28 +185,50 @@ function extractJsonLdPeople(
       continue;
     }
     const title = typeof typed.jobTitle === "string" ? typed.jobTitle : null;
-    const sameAs = Array.isArray(typed.sameAs)
-      ? typed.sameAs.find(
-          (link): link is string =>
-            typeof link === "string" && LINKEDIN_PERSON_PATTERN.test(link),
-        )
-      : undefined;
+    const profiles = Array.isArray(typed.sameAs)
+      ? typed.sameAs.map((link) => (typeof link === "string" ? linkedinProfile(link) : null))
+      : [];
     people.push({
       name: typed.name.trim(),
       title,
       seniority: classifySeniority(title),
       buyingRole: classifyBuyingRole(title),
-      linkedin: sameAs ?? null,
+      linkedin: profiles.find((profile) => profile !== null) ?? null,
       source: "json-ld",
     });
   }
   return people;
 }
 
+/**
+ * Read a link as a personal LinkedIn profile. The host is compared, not the
+ * text, because any site can put "linkedin.com/in/" in its own addresses.
+ * @param href a link from the page
+ * @returns the profile's address alone, or null when the link is anything else
+ */
+function linkedinProfile(href: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(absoluteUrl(href.trim()));
+  } catch {
+    return null;
+  }
+  const person = url.pathname.match(LINKEDIN_PERSON_PATH_PATTERN)?.[1];
+  if (person === undefined || !LINKEDIN_HOST_PATTERN.test(url.hostname)) return null;
+  return `https://${url.hostname}/in/${person}`;
+}
+
 /** A Cheerio selection wrapping page elements. */
 type ElementSelection = ReturnType<
   ReturnType<cheerio.CheerioAPI["root"]>["children"]
 >;
+
+/** What the search upwards reads of one page element. */
+interface PageNode {
+  name?: string;
+  attribs?: Record<string, string>;
+  parent: PageNode | null;
+}
 
 /** One element's own text, paired with the element that holds it. */
 interface TextBlock {
@@ -250,14 +273,12 @@ function extractHtmlPeople($: cheerio.CheerioAPI): ContactCandidate[] {
   const people: ContactCandidate[] = [];
   const seen = new Set<string>();
   const blocks = collectTextBlocks($);
-  // Most pages link to no personal profile at all; checking once here saves
-  // an ancestor walk for every name-shaped block on such a page.
-  const hasProfileLinks = $(LINKEDIN_PERSON_SELECTOR).length > 0;
+  const profiles = profilesByContainer($);
   for (const [index, block] of blocks.entries()) {
     const inline = splitInlineTitle(block.text);
     const name = inline?.name ?? (looksLikeName(block.text) ? block.text : null);
     if (name === null || seen.has(normalizeName(name))) continue;
-    const linkedin = hasProfileLinks ? findLinkedin($, block.element) : null;
+    const linkedin = findLinkedin(profiles, block.element);
     const title = inline?.title ?? neighbourTitle(blocks[index + 1]);
     if (title === null && linkedin === null) continue;
     seen.add(normalizeName(name));
@@ -301,36 +322,68 @@ function neighbourTitle(block: TextBlock | undefined): string | null {
   return TITLE_PATTERN.test(block.text) ? block.text : null;
 }
 
+/** The one profile linked inside each element, or null where there are several. */
+type ContainerProfiles = Map<unknown, string | null>;
+
+/**
+ * Note for every element which LinkedIn profile is linked inside it. The links
+ * are read once here, because searching the page again for each name held up
+ * the app on a page with many names.
+ * @param $ loaded Cheerio document
+ * @returns the profiles by element; an element without one is absent
+ */
+function profilesByContainer($: cheerio.CheerioAPI): ContainerProfiles {
+  const profiles: ContainerProfiles = new Map();
+  for (const anchor of $("a[href]").toArray()) {
+    const profile = linkedinProfile(anchor.attribs.href ?? "");
+    if (profile === null) continue;
+    // Everything above a container that already says the same, or "several",
+    // says so too, so each element is written at most twice.
+    let node: typeof anchor | (typeof anchor)["parent"] = anchor;
+    for (; node !== null; node = node.parent) {
+      const known = profiles.get(node);
+      if (known === null || known === profile) break;
+      profiles.set(node, known === undefined ? profile : null);
+    }
+  }
+  return profiles;
+}
+
+/**
+ * Read the link an element stands in. The parents are walked directly, because
+ * a selector tested at every level of a deep page held up the app.
+ * @param element the element holding the name
+ * @returns the link's address, or undefined when the element is in no link
+ */
+function enclosingHref(element: ElementSelection): string | undefined {
+  let node = element.get(0) as PageNode | null | undefined;
+  while (node) {
+    if (node.name === "a" && node.attribs?.href !== undefined) return node.attribs.href;
+    node = node.parent;
+  }
+  return undefined;
+}
+
 /**
  * Find the LinkedIn profile belonging to a name. Only an unambiguous match
  * counts: a container holding several profiles cannot say which one is whose.
- * @param $ loaded Cheerio document
+ * @param profiles the profiles by element, from `profilesByContainer`
  * @param element the element holding the name
  * @returns the profile URL, or null when no single profile is certain
  */
 function findLinkedin(
-  $: cheerio.CheerioAPI,
+  profiles: ContainerProfiles,
   element: ElementSelection,
 ): string | null {
-  const own = element.closest("a[href]").attr("href");
-  if (own !== undefined && LINKEDIN_PERSON_PATTERN.test(own)) {
-    return absoluteUrl(own);
-  }
+  if (profiles.size === 0) return null;
+  const ownProfile = linkedinProfile(enclosingHref(element) ?? "");
+  if (ownProfile !== null) return ownProfile;
   let scope = element;
   for (let depth = 0; depth < LINKEDIN_LOOKUP_DEPTH; depth++) {
     scope = scope.parent();
     if (scope.length === 0) return null;
-    const hrefs = [
-      ...new Set(
-        scope
-          .find(LINKEDIN_PERSON_SELECTOR)
-          .toArray()
-          .map((anchor) => $(anchor).attr("href") ?? ""),
-      ),
-    ];
-    const [onlyHref] = hrefs;
-    if (hrefs.length === 1 && onlyHref) return absoluteUrl(onlyHref);
-    if (hrefs.length > 1) return null;
+    const profile = profiles.get(scope[0]);
+    if (profile !== undefined) return profile;
   }
   return null;
 }
